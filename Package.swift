@@ -20,6 +20,10 @@ let package = Package(
             name: "String Test Support",
             targets: ["String Test Support"]
         ),
+        .library(
+            name: "String Standard Library Integration",
+            targets: ["String Standard Library Integration"]
+        ),
     ],
     dependencies: [
         .package(
@@ -38,6 +42,7 @@ let package = Package(
             url: "https://github.com/rule-codes/ownership",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Serializer"]),
     ],
     targets: [
         .target(
@@ -68,6 +73,19 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .target(name: "String"),
                 .target(name: "String Test Support"),
+            ]
+        ),
+        .target(
+            name: "String Standard Library Integration",
+            dependencies: [
+                .target(name: "String"),
+                .product(name: "ASCII", package: "ascii"),
+            ]
+        ),
+        .testTarget(
+            name: "String Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "String Standard Library Integration")
             ]
         ),
     ],
