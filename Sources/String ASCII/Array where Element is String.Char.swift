@@ -10,8 +10,8 @@
         @inlinable
         public func hexadecimal(case: ASCII.Case = .upper) -> Swift::String {
             switch `case` {
-            case .upper: hexadecimal(digits: Array("0123456789ABCDEF".utf8))
-            case .lower: hexadecimal(digits: Array("0123456789abcdef".utf8))
+            case .upper: hexDigits(Array("0123456789ABCDEF".utf8))
+            case .lower: hexDigits(Array("0123456789abcdef".utf8))
             }
         }
     }
