@@ -17,13 +17,19 @@ let package = Package(
             targets: ["String"]
         ),
         .library(
-            name: "String Test Support",
-            targets: ["String Test Support"]
-        ),
-        .library(
             name: "String Standard Library Integration",
             targets: ["String Standard Library Integration"]
         ),
+        .library(
+            name: "String ASCII",
+            targets: ["String ASCII"]
+        ),
+    ],
+    traits: [
+        .trait(
+            name: "ASCII",
+            description: "String ASCII: platform-native code units as hexadecimal digits in ASCII's letter case"
+        )
     ],
     dependencies: [
         .package(
@@ -43,6 +49,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Serializer"]),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -52,18 +59,8 @@ let package = Package(
                 .product(name: "Span", package: "span"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ownership", package: "ownership"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
-        ),
-        .target(
-            name: "String Test Support",
-            dependencies: [
-                .target(name: "String"),
-                .product(
-                    name: "Tagged Test Support",
-                    package: "tagged"
-                ),
-            ],
-            path: "Tests/Support"
         ),
         .testTarget(
             name: "String Tests",
@@ -72,13 +69,26 @@ let package = Package(
                 .product(name: "Span", package: "span"),
                 .product(name: "Tagged", package: "tagged"),
                 .target(name: "String"),
-                .target(name: "String Test Support"),
             ]
         ),
         .target(
             name: "String Standard Library Integration",
             dependencies: [
+                .target(name: "String")
+            ]
+        ),
+        .target(
+            name: "String ASCII",
+            dependencies: [
                 .target(name: "String"),
+                .target(name: "String Standard Library Integration"),
+                .product(name: "ASCII", package: "ascii"),
+            ]
+        ),
+        .testTarget(
+            name: "String ASCII Tests",
+            dependencies: [
+                .target(name: "String ASCII"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),

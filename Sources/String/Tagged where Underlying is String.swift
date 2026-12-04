@@ -11,18 +11,33 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     @inlinable
     public static var terminator: String.Char { String.terminator }
 
+    /// The number of code units before the terminator that `pointer` points to.
+    @unsafe
+    @inlinable
+    public static func count(of pointer: UnsafePointer<String.Char>) -> Cardinal {
+        unsafe String.count(of: pointer)
+    }
+
+    @available(*, deprecated, renamed: "count(of:)")
     @unsafe
     @inlinable
     public static func length(of pointer: UnsafePointer<String.Char>) -> Int {
-        unsafe String.length(of: pointer)
+        Int(bitPattern: unsafe String.count(of: pointer))
     }
 }
 
 extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
 
     @inlinable
-    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Int) {
+    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Cardinal) {
         unsafe self.init(_unchecked: String(adopting: pointer, count: count))
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: Tagged.init(adopting: $0, count: Cardinal(UInt($1)))")
+    @inlinable
+    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Int) {
+        unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
     }
 
     @inlinable
@@ -50,6 +65,16 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
             return unsafe _overrideLifetime(span, borrowing: self)
         }
     }
+
+    @inlinable
+    public var view: String.Borrowed {
+        @_lifetime(borrow self) borrowing get {
+            let pointer = unsafe underlying.unsafeBaseAddress
+            let count = Cardinal(UInt(underlying.count))
+            let borrowed = unsafe String.Borrowed(pointer, count: count)
+            return unsafe _overrideLifetime(borrowed, borrowing: self)
+        }
+    }
 }
 
 extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
@@ -57,15 +82,7 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     @unsafe
     @inlinable
     public consuming func take() -> (pointer: UnsafeMutablePointer<String.Char>, count: Int) {
-        var captured: (pointer: UnsafeMutablePointer<String.Char>, count: Int)? = nil
-        _ = Self.map(self) { (str: consuming String) -> Bool in
-            unsafe (captured = str.take())
-            return true
-        }
-        guard let result = unsafe captured else {
-            fatalError("Tagged<_, String>.take(): map did not invoke its transform")
-        }
-        return unsafe result
+        unsafe Self.map(self) { (string: consuming String) in unsafe string.take() }.underlying
     }
 }
 

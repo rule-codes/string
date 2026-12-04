@@ -84,7 +84,7 @@ extension `String Edge Case Tests` {
                     from: [String.Char(0x61), String.terminator, String.Char(0x62), String.terminator],
                     count: 4
                 )
-                let view = unsafe String.Borrowed(UnsafePointer(buffer), count: 3)
+                let view = unsafe String.Borrowed(UnsafePointer(buffer), count: Cardinal(3))
                 _ = String(copying: view)
             }
         }

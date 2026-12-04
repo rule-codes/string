@@ -14,7 +14,7 @@ extension `String Tests`.Unit {
     func `length of empty string`() {
         let empty: [String.Char] = [String.terminator]
         empty.withUnsafeBufferPointer { buffer in
-            let length = unsafe String.length(of: buffer.baseAddress!)
+            let length = unsafe String.count(of: buffer.baseAddress!)
             #expect(length == 0)
         }
     }
@@ -26,7 +26,7 @@ extension `String Tests`.Unit {
             104, 101, 108, 108, 111, String.terminator,
         ]
         hello.withUnsafeBufferPointer { buffer in
-            let length = unsafe String.length(of: buffer.baseAddress!)
+            let length = unsafe String.count(of: buffer.baseAddress!)
             #expect(length == 5)
         }
     }
