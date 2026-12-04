@@ -81,7 +81,6 @@ let package = Package(
             name: "String ASCII",
             dependencies: [
                 .target(name: "String"),
-                .target(name: "String Standard Library Integration"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),

@@ -37,8 +37,8 @@ extension Array where Element == String::String.Char {
 
     /// The platform-native code units as hexadecimal digits, from the 16 digits in `digits`: two for each
     /// UTF-8 code unit, four for each UTF-16 code unit. `hexadecimal(case:)` of String ASCII is the public form.
-    @inlinable
-    package func hexDigits(_ digits: [UInt8]) -> Swift::String {
+    @usableFromInline
+    internal func hexadecimal(digits: [UInt8]) -> Swift::String {
         #if os(Windows)
             let shifts: [String::String.Char] = [12, 8, 4, 0]
         #else
@@ -57,12 +57,12 @@ extension Array where Element == String::String.Char {
     @available(*, deprecated, message: "rewrite: hexadecimal()")
     @inlinable
     public func platformNativeHex() -> Swift::String {
-        hexDigits(Array("0123456789ABCDEF".utf8))
+        hexadecimal(digits: Array("0123456789ABCDEF".utf8))
     }
 
     @available(*, deprecated, message: "rewrite: hexadecimal(case: $0 ? .upper : .lower)")
     @inlinable
     public func platformNativeHex(uppercase: Bool) -> Swift::String {
-        hexDigits(Array((uppercase ? "0123456789ABCDEF" : "0123456789abcdef").utf8))
+        hexadecimal(digits: Array((uppercase ? "0123456789ABCDEF" : "0123456789abcdef").utf8))
     }
 }
