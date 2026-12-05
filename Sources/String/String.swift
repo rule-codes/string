@@ -20,17 +20,24 @@ extension String {
 extension String {
 
     @inlinable
-    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Int) {
+    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Cardinal) {
         #if DEBUG
             precondition(
-                unsafe pointer[count] == Self.terminator,
+                unsafe pointer[Int(bitPattern: count)] == Self.terminator,
                 "String: adopted buffer must be null-terminated"
             )
         #endif
         unsafe self._storage = Memory.Heap(
             adopting: UnsafeMutableRawPointer(pointer),
-            capacity: Memory.Address.Count(UInt(count) * UInt(MemoryLayout<Char>.stride))
+            capacity: Memory.Address.Count(UInt(bitPattern: Int(bitPattern: count)) * UInt(MemoryLayout<Char>.stride))
         )
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: String.init(adopting: $0, count: Cardinal(UInt($1)))")
+    @inlinable
+    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Int) {
+        unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
     }
 
     @inlinable
@@ -124,7 +131,7 @@ extension String {
     @inlinable
     public var view: String.Borrowed {
         @_lifetime(borrow self) borrowing get {
-            let view = unsafe Self.Borrowed(_base, count: count)
+            let view = unsafe Self.Borrowed(_base, count: Cardinal(UInt(count)))
             return unsafe _overrideLifetime(view, borrowing: self)
         }
     }
@@ -187,13 +194,21 @@ extension String {
 
 extension String {
 
+    /// The number of code units before the terminator that `pointer` points to.
     @unsafe
     @inlinable
-    public static func length(of pointer: UnsafePointer<Char>) -> Int {
+    public static func count(of pointer: UnsafePointer<Char>) -> Cardinal {
         var current = unsafe pointer
         while unsafe current.pointee != terminator {
             unsafe (current = current.successor())
         }
-        return unsafe current - pointer
+        return Cardinal(UInt(unsafe current - pointer))
+    }
+
+    @available(*, deprecated, renamed: "count(of:)")
+    @unsafe
+    @inlinable
+    public static func length(of pointer: UnsafePointer<Char>) -> Int {
+        Int(bitPattern: unsafe count(of: pointer))
     }
 }

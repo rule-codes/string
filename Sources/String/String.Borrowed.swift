@@ -1,3 +1,4 @@
+public import Memory
 public import Ownership
 
 extension String: Ownership.Borrow.`Protocol` {}
@@ -7,19 +8,31 @@ extension String {
     @safe
     public struct Borrowed: ~Copyable, ~Escapable {
 
+        @unsafe
         public let pointer: UnsafePointer<Char>
 
         public let count: Int
 
         @inlinable
         @_lifetime(borrow pointer)
-        public init(_ pointer: UnsafePointer<String.Char>, count: Int) {
+        public init(_ pointer: UnsafePointer<String.Char>, count: Cardinal) {
             #if DEBUG
                 unsafe Self.debugValidateTermination(pointer)
             #endif
             unsafe (self.pointer = pointer)
-            self.count = count
+            self.count = Int(bitPattern: count)
         }
+    }
+}
+
+extension String.Borrowed {
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: Borrowed.init($0, count: Cardinal(UInt($1)))")
+    @inlinable
+    @_lifetime(borrow pointer)
+    public init(_ pointer: UnsafePointer<String.Char>, count: Int) {
+        unsafe self.init(pointer, count: Cardinal(UInt(count)))
     }
 }
 
