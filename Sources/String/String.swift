@@ -104,7 +104,7 @@ extension String {
     @inlinable
     package var _base: UnsafePointer<Char> {
 
-        unsafe UnsafePointer(_storage.unsafeBaseAddress.assumingMemoryBound(to: Char.self))
+        unsafe UnsafePointer(UnsafeRawPointer(_storage.base).assumingMemoryBound(to: Char.self))
     }
 
     @unsafe
