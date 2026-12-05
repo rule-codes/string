@@ -57,12 +57,12 @@ extension Array where Element == String::String.Char {
     @available(*, deprecated, message: "rewrite: hexadecimal()")
     @inlinable
     public func platformNativeHex() -> Swift::String {
-        hexadecimal(digits: Array("0123456789ABCDEF".utf8))
+        hexadecimal(digits: [UInt8]("0123456789ABCDEF".utf8))
     }
 
     @available(*, deprecated, message: "rewrite: hexadecimal(case: $0 ? .upper : .lower)")
     @inlinable
     public func platformNativeHex(uppercase: Bool) -> Swift::String {
-        hexadecimal(digits: Array((uppercase ? "0123456789ABCDEF" : "0123456789abcdef").utf8))
+        hexadecimal(digits: [UInt8]((uppercase ? "0123456789ABCDEF" : "0123456789abcdef").utf8))
     }
 }
