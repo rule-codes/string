@@ -10,8 +10,8 @@
         public func hexadecimal(case: ASCII.Case = .upper) -> Swift::String {
             let digits: [UInt8] =
                 switch `case` {
-                case .upper: Array("0123456789ABCDEF".utf8)
-                case .lower: Array("0123456789abcdef".utf8)
+                case .upper: [UInt8]("0123456789ABCDEF".utf8)
+                case .lower: [UInt8]("0123456789abcdef".utf8)
                 }
             #if os(Windows)
                 let shifts: [String::String.Char] = [12, 8, 4, 0]
