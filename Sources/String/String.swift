@@ -44,7 +44,7 @@ extension String {
     public init(copying view: borrowing String.Borrowed) {
         let length = view.count
         let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: length + 1)
-        (0..<length).forEach { i in
+        for i in 0..<length {
             let unit = unsafe view.pointer[i]
             precondition(
                 unit != Self.terminator,
@@ -63,7 +63,7 @@ extension String {
     public init(_ span: Swift::Span<Char>) {
         let length = span.count
         let buffer = UnsafeMutablePointer<Char>.allocate(capacity: length + 1)
-        (0..<length).forEach { i in
+        for i in 0..<length {
             let unit = span[i]
             precondition(
                 unit != Self.terminator,
@@ -83,7 +83,7 @@ extension String {
         let length = literal.utf8CodeUnitCount
         let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: length + 1)
         literal.withUTF8Buffer { utf8 in
-            (0..<length).forEach { i in
+            for i in 0..<length {
                 let byte = unsafe utf8[i]
                 precondition(
                     byte < 0x80,
