@@ -4,8 +4,6 @@
 
     extension Array where Element == String::String.Char {
 
-        /// The platform-native code units as hexadecimal digits in `case`: two for each UTF-8 code unit, four
-        /// for each UTF-16 code unit.
         @inlinable
         public func hexadecimal(case: ASCII.Case = .upper) -> Swift::String {
             let digits: [UInt8] =

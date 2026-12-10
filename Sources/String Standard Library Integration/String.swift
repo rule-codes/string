@@ -13,9 +13,9 @@ extension String::String {
             capacity: units.count + 1
         )
         for (i, unit) in units.enumerated() {
-            unsafe (buffer[i] = unit)
+            unsafe buffer[i] = unit
         }
-        unsafe (buffer[units.count] = 0)
+        unsafe buffer[units.count] = 0
         unsafe self.init(adopting: buffer, count: Cardinal(UInt(units.count)))
     }
 }

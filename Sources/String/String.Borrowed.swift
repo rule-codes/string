@@ -6,22 +6,42 @@ extension String: Ownership.Borrow.`Protocol` {}
 extension String {
 
     @safe
-    public struct Borrowed: ~Copyable, ~Escapable {
+    @frozen public struct Borrowed: ~Copyable, ~Escapable {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
         public let pointer: UnsafePointer<Char>
 
         public let count: Int
 
         @inlinable
         @_lifetime(borrow pointer)
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
         public init(_ pointer: UnsafePointer<String.Char>, count: Cardinal) {
-            #if DEBUG
-                unsafe Self.debugValidateTermination(pointer)
-            #endif
-            unsafe (self.pointer = pointer)
-            self.count = Int(bitPattern: count)
+            let count = Int(bitPattern: count)
+            precondition(
+                unsafe (count >= 0 && pointer[count] == String.terminator),
+                "String.Borrowed: pointer[count] must be the null terminator"
+            )
+            unsafe self.pointer = pointer
+            self.count = count
         }
+    }
+}
+
+extension String.Borrowed {
+
+    @inlinable
+    @_lifetime(borrow pointer)
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
+    public init(_ pointer: UnsafePointer<String.Char>) {
+        #if DEBUG
+            unsafe Self.debugValidateTermination(pointer)
+        #endif
+        unsafe self.init(pointer, count: String.count(of: pointer))
     }
 }
 
@@ -51,7 +71,7 @@ extension String.Borrowed {
                 if unsafe current.pointee == String.terminator {
                     return
                 }
-                unsafe (current = current.successor())
+                unsafe current = current.successor()
                 scanned += 1
             }
             assertionFailure(
@@ -65,6 +85,8 @@ extension String.Borrowed {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
     public borrowing func withUnsafePointer<R: ~Copyable, E: Swift::Error>(
         _ body: (UnsafePointer<String.Char>) throws(E) -> R
     ) throws(E) -> R {

@@ -20,7 +20,6 @@ extension Swift.String {
 
 extension Swift.String {
 
-    /// Calls `body` with a borrowed, null-terminated copy of the string's platform-native code units.
     @inlinable
     public func borrow<R: ~Copyable, E: Swift::Error>(
         _ body: (borrowing String::String.Borrowed) throws(E) -> R
@@ -35,9 +34,9 @@ extension Swift.String {
         )
         defer { unsafe buffer.deallocate() }
         for (i, unit) in units.enumerated() {
-            unsafe (buffer[i] = unit)
+            unsafe buffer[i] = unit
         }
-        unsafe (buffer[units.count] = 0)
+        unsafe buffer[units.count] = 0
         let view = unsafe String::String.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(units.count)))
         return try body(view)
     }
@@ -86,7 +85,6 @@ extension Swift.String {
 
 extension Swift.String {
 
-    /// The string `bytes` encode in UTF-8, or `nil` when they are not valid UTF-8.
     @inlinable
     public static func strict(utf8 bytes: [UInt8]) -> Swift::String? {
         var utf8 = UTF8()
@@ -108,7 +106,6 @@ extension Swift.String {
         }
     }
 
-    /// The string `codeUnits` encode in UTF-16, or `nil` when they are not valid UTF-16.
     @inlinable
     public static func strict(utf16 codeUnits: [UInt16]) -> Swift::String? {
         var utf16 = UTF16()
@@ -130,7 +127,6 @@ extension Swift.String {
         }
     }
 
-    /// The string `codeUnits` encode in UTF-16, each ill-formed sequence replaced by U+FFFD.
     @inlinable
     public static func lossy(utf16 codeUnits: [UInt16]) -> Swift::String {
         Swift::String(decoding: codeUnits, as: UTF16.self)

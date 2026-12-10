@@ -2,7 +2,7 @@ public import Memory
 public import Span
 
 @safe
-public struct String: ~Copyable, Sendable {
+@frozen public struct String: ~Copyable, Sendable {
 
     @usableFromInline
     internal let _storage: Memory.Heap
@@ -20,6 +20,8 @@ extension String {
 extension String {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call hands over a terminated buffer it allocated; adopting it is the point.
     public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Cardinal) {
         #if DEBUG
             precondition(
@@ -116,6 +118,8 @@ extension String {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public borrowing func withUnsafePointer<R: ~Copyable, E: Swift::Error>(
         _ body: (UnsafePointer<String.Char>) throws(E) -> R
     ) throws(E) -> R {
@@ -124,6 +128,8 @@ extension String {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public var unsafeBaseAddress: UnsafePointer<String.Char> {
         unsafe _base
     }
@@ -149,6 +155,8 @@ extension String {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the buffer leaves as the terminated pointer a C call frees; giving it up is the point.
     public consuming func take() -> (pointer: UnsafeMutablePointer<String.Char>, count: Int) {
 
         let (raw, byteCapacity) = unsafe _storage.take()
@@ -165,6 +173,8 @@ extension String: Span.`Protocol` {}
 extension String {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public func withUnsafeBufferPointer<R, E: Swift::Error>(
         _ body: (UnsafeBufferPointer<Char>) throws(E) -> R
     ) throws(E) -> R {
@@ -194,13 +204,14 @@ extension String {
 
 extension String {
 
-    /// The number of code units before the terminator that `pointer` points to.
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call returns a terminated pointer; counting it is the point.
     public static func count(of pointer: UnsafePointer<Char>) -> Cardinal {
         var current = unsafe pointer
         while unsafe current.pointee != terminator {
-            unsafe (current = current.successor())
+            unsafe current = current.successor()
         }
         return Cardinal(UInt(unsafe current - pointer))
     }

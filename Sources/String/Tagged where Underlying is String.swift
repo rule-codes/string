@@ -11,9 +11,10 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     @inlinable
     public static var terminator: String.Char { String.terminator }
 
-    /// The number of code units before the terminator that `pointer` points to.
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call returns a terminated pointer; counting it is the point.
     public static func count(of pointer: UnsafePointer<String.Char>) -> Cardinal {
         unsafe String.count(of: pointer)
     }
@@ -29,6 +30,8 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
 extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call hands over a terminated buffer it allocated; adopting it is the point.
     public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Cardinal) {
         unsafe self.init(_unchecked: String(adopting: pointer, count: count))
     }
@@ -81,17 +84,22 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the buffer leaves as the terminated pointer a C call frees; giving it up is the point.
     public consuming func take() -> (pointer: UnsafeMutablePointer<String.Char>, count: Int) {
         unsafe Self.map(self) { (string: consuming String) in unsafe string.take() }.underlying
     }
 }
 
+// swift-format-ignore: AvoidRetroactiveConformances
 extension Tagged: @retroactive Span.`Protocol`
 where Underlying == String, Tag: ~Copyable & ~Escapable {}
 
 extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public func withUnsafeBufferPointer<R, E: Swift::Error>(
         _ body: (UnsafeBufferPointer<String.Char>) throws(E) -> R
     ) throws(E) -> R {

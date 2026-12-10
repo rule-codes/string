@@ -24,6 +24,10 @@ let package = Package(
             name: "String ASCII",
             targets: ["String ASCII"]
         ),
+        .library(
+            name: "String Test Support",
+            targets: ["String Test Support"]
+        ),
     ],
     traits: [
         .trait(
@@ -62,6 +66,13 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
+        .target(
+            name: "String Test Support",
+            dependencies: [
+                .target(name: "String")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "String Tests",
             dependencies: [
@@ -69,6 +80,7 @@ let package = Package(
                 .product(name: "Span", package: "span"),
                 .product(name: "Tagged", package: "tagged"),
                 .target(name: "String"),
+                .target(name: "String Test Support"),
             ]
         ),
         .target(

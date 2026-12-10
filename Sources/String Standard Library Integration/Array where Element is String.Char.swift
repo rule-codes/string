@@ -2,7 +2,6 @@ public import String
 
 extension Array where Element == String::String.Char {
 
-    /// The UTF-8 encoding of the platform-native code units.
     @inlinable
     public var utf8Bytes: [UInt8] {
         #if os(Windows)
@@ -12,7 +11,6 @@ extension Array where Element == String::String.Char {
         #endif
     }
 
-    /// Appends the UTF-8 encoding of the platform-native code units to `buffer`.
     @inlinable
     public func transcode<Buffer: RangeReplaceableCollection>(
         into buffer: inout Buffer
@@ -35,8 +33,6 @@ extension Array where Element == String::String.Char {
 
 extension Array where Element == String::String.Char {
 
-    /// The platform-native code units as hexadecimal digits, from the 16 digits in `digits`: two for each
-    /// UTF-8 code unit, four for each UTF-16 code unit. `hexadecimal(case:)` of String ASCII is the public form.
     @usableFromInline
     internal func hexadecimal(digits: [UInt8]) -> Swift::String {
         #if os(Windows)
