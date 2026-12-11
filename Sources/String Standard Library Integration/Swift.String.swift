@@ -13,8 +13,8 @@ extension Swift.String {
     }
 
     @inlinable
-    public init(_ owned: consuming String::String) {
-        self.init(owned.view)
+    public init(_ string: borrowing String::String) {
+        self.init(string.view)
     }
 }
 
