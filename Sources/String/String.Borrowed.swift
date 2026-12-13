@@ -45,17 +45,6 @@ extension String.Borrowed {
     }
 }
 
-extension String.Borrowed {
-
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: Borrowed.init($0, count: Cardinal(UInt($1)))")
-    @inlinable
-    @_lifetime(borrow pointer)
-    public init(_ pointer: UnsafePointer<String.Char>, count: Int) {
-        unsafe self.init(pointer, count: Cardinal(UInt(count)))
-    }
-}
-
 #if DEBUG
     extension String.Borrowed {
 

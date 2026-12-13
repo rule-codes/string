@@ -35,13 +35,6 @@ extension String {
         )
     }
 
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: String.init(adopting: $0, count: Cardinal(UInt($1)))")
-    @inlinable
-    public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Int) {
-        unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
-    }
-
     @inlinable
     public init(copying view: borrowing String.Borrowed) {
         let length = view.count
@@ -214,12 +207,5 @@ extension String {
             unsafe current = current.successor()
         }
         return Cardinal(UInt(unsafe current - pointer))
-    }
-
-    @available(*, deprecated, renamed: "count(of:)")
-    @unsafe
-    @inlinable
-    public static func length(of pointer: UnsafePointer<Char>) -> Int {
-        Int(bitPattern: unsafe count(of: pointer))
     }
 }

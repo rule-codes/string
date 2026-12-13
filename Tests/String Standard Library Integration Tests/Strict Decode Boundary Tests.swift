@@ -8,7 +8,7 @@ extension `Strict Decode Boundary Tests` {
     struct `Strict decode boundaries` {
         @Test
         func `valid UTF-8 up to the last scalar decodes`() {
-            #expect(Swift::String.strict(utf8: []) == "")
+            #expect(Swift::String.strict(utf8: [])?.isEmpty == true)
             #expect(Swift::String.strict(utf8: [0x41, 0xC3, 0xA9]) == "Aé")
             #expect(Swift::String.strict(utf8: [0xF4, 0x8F, 0xBF, 0xBF]) == "\u{10FFFF}")
         }

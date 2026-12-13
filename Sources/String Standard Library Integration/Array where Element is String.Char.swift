@@ -21,14 +21,6 @@ extension Array where Element == String::String.Char {
             buffer.append(contentsOf: self)
         #endif
     }
-
-    @available(*, deprecated, renamed: "transcode(into:)")
-    @inlinable
-    public func appendUTF8<Buffer: RangeReplaceableCollection>(
-        into buffer: inout Buffer
-    ) where Buffer.Element == UInt8 {
-        transcode(into: &buffer)
-    }
 }
 
 extension Array where Element == String::String.Char {
@@ -48,17 +40,5 @@ extension Array where Element == String::String.Char {
             }
         }
         return Swift::String(decoding: result, as: UTF8.self)
-    }
-
-    @available(*, deprecated, message: "rewrite: hexadecimal()")
-    @inlinable
-    public func platformNativeHex() -> Swift::String {
-        hexadecimal(digits: [UInt8]("0123456789ABCDEF".utf8))
-    }
-
-    @available(*, deprecated, message: "rewrite: hexadecimal(case: $0 ? .upper : .lower)")
-    @inlinable
-    public func platformNativeHex(uppercase: Bool) -> Swift::String {
-        hexadecimal(digits: [UInt8]((uppercase ? "0123456789ABCDEF" : "0123456789abcdef").utf8))
     }
 }

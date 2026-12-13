@@ -40,14 +40,6 @@ extension Swift.String {
         let view = unsafe String::String.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(units.count)))
         return try body(view)
     }
-
-    @available(*, deprecated, renamed: "borrow(_:)")
-    @inlinable
-    public func withPrimitivesView<R: ~Copyable, E: Swift::Error>(
-        _ body: (borrowing String::String.Borrowed) throws(E) -> R
-    ) throws(E) -> R {
-        try borrow(body)
-    }
 }
 
 extension Swift.String {
@@ -130,23 +122,5 @@ extension Swift.String {
     @inlinable
     public static func lossy(utf16 codeUnits: [UInt16]) -> Swift::String {
         Swift::String(decoding: codeUnits, as: UTF16.self)
-    }
-
-    @available(*, deprecated, renamed: "strict(utf8:)")
-    @inlinable
-    public static func strictUTF8(_ bytes: [UInt8]) -> Swift::String? {
-        strict(utf8: bytes)
-    }
-
-    @available(*, deprecated, renamed: "strict(utf16:)")
-    @inlinable
-    public static func strictUTF16(_ codeUnits: [UInt16]) -> Swift::String? {
-        strict(utf16: codeUnits)
-    }
-
-    @available(*, deprecated, renamed: "lossy(utf16:)")
-    @inlinable
-    public static func lossyUTF16(_ codeUnits: [UInt16]) -> Swift::String {
-        lossy(utf16: codeUnits)
     }
 }
