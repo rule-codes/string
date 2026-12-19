@@ -9,16 +9,13 @@ extension String {
     @frozen public struct Borrowed: ~Copyable, ~Escapable {
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
         public let pointer: UnsafePointer<Char>
 
         public let count: Int
 
         @inlinable
         @_lifetime(borrow pointer)
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
+        @unsafe
         public init(_ pointer: UnsafePointer<String.Char>, count: Cardinal) {
             let count = Int(bitPattern: count)
             precondition(
@@ -35,8 +32,7 @@ extension String.Borrowed {
 
     @inlinable
     @_lifetime(borrow pointer)
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
+    @unsafe
     public init(_ pointer: UnsafePointer<String.Char>) {
         #if DEBUG
             unsafe Self.debugValidateTermination(pointer)
@@ -74,8 +70,6 @@ extension String.Borrowed {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a borrowed C string is a terminated pointer that a C call takes; span gives the safe form.
     public borrowing func withUnsafePointer<R: ~Copyable, E: Swift::Error>(
         _ body: (UnsafePointer<String.Char>) throws(E) -> R
     ) throws(E) -> R {

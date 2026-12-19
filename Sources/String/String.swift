@@ -20,8 +20,7 @@ extension String {
 extension String {
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a C call hands over a terminated buffer it allocated; adopting it is the point.
+    @unsafe
     public init(adopting pointer: UnsafeMutablePointer<String.Char>, count: Cardinal) {
         #if DEBUG
             precondition(
@@ -111,8 +110,6 @@ extension String {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public borrowing func withUnsafePointer<R: ~Copyable, E: Swift::Error>(
         _ body: (UnsafePointer<String.Char>) throws(E) -> R
     ) throws(E) -> R {
@@ -121,8 +118,6 @@ extension String {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a C call takes the terminated pointer; span gives the safe form.
     public var unsafeBaseAddress: UnsafePointer<String.Char> {
         unsafe _base
     }
@@ -148,8 +143,6 @@ extension String {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the buffer leaves as the terminated pointer a C call frees; giving it up is the point.
     public consuming func take() -> (pointer: UnsafeMutablePointer<String.Char>, count: Int) {
 
         let (raw, byteCapacity) = unsafe _storage.take()
@@ -166,8 +159,7 @@ extension String: Span.`Protocol` {}
 extension String {
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a C call takes the terminated pointer; span gives the safe form.
+    @unsafe
     public func withUnsafeBufferPointer<R, E: Swift::Error>(
         _ body: (UnsafeBufferPointer<Char>) throws(E) -> R
     ) throws(E) -> R {
@@ -199,8 +191,6 @@ extension String {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a C call returns a terminated pointer; counting it is the point.
     public static func count(of pointer: UnsafePointer<Char>) -> Cardinal {
         var current = unsafe pointer
         while unsafe current.pointee != terminator {
