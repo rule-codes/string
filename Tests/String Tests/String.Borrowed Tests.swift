@@ -31,7 +31,7 @@ extension `String.Borrowed Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a count that misses the terminator traps`() async {
             await #expect(processExitsWith: .failure) {
                 let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 3)

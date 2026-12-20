@@ -68,7 +68,7 @@ extension `String Edge Case Tests` {
             #expect(Self.codeUnits(adopted) == [0x68, 0x69])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a span with an interior NUL code unit is rejected`() async {
             await #expect(processExitsWith: .failure) {
                 let units: [String.Char] = [0x61, String.terminator, 0x62]
@@ -76,7 +76,7 @@ extension `String Edge Case Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `copying a view with an interior NUL code unit is rejected`() async {
             await #expect(processExitsWith: .failure) {
                 let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 4)
@@ -89,7 +89,7 @@ extension `String Edge Case Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an ascii literal with an interior NUL code unit is rejected`() async {
             await #expect(processExitsWith: .failure) {
                 _ = String(ascii: "a\0b")
