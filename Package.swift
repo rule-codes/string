@@ -93,14 +93,14 @@ let package = Package(
             name: "String ASCII",
             dependencies: [
                 .target(name: "String"),
-                .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII", package: "ascii", condition: .when(traits: ["ASCII"])),
             ]
         ),
         .testTarget(
             name: "String ASCII Tests",
             dependencies: [
                 .target(name: "String ASCII"),
-                .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII", package: "ascii", condition: .when(traits: ["ASCII"])),
             ]
         ),
         .testTarget(
