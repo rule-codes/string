@@ -5,17 +5,14 @@ extension String::String {
     @inlinable
     public init(_ string: Swift::String) {
         #if os(Windows)
-            let units = Array(string.utf16)
+            let units = string.utf16
         #else
-            let units = Array(string.utf8)
+            let units = string.utf8
         #endif
-        let buffer = UnsafeMutablePointer<String::String.Char>.allocate(
-            capacity: units.count + 1
-        )
-        for (i, unit) in units.enumerated() {
-            unsafe buffer[i] = unit
-        }
-        unsafe buffer[units.count] = 0
-        unsafe self.init(adopting: buffer, count: Cardinal(UInt(units.count)))
+        let count = units.count
+        let buffer = UnsafeMutablePointer<String::String.Char>.allocate(capacity: count + 1)
+        _ = unsafe UnsafeMutableBufferPointer(start: buffer, count: count).initialize(fromContentsOf: units)
+        unsafe (buffer + count).initialize(to: 0)
+        unsafe self.init(adopting: buffer, count: Cardinal(UInt(count)))
     }
 }

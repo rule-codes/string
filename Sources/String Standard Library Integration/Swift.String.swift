@@ -25,20 +25,26 @@ extension Swift.String {
         _ body: (borrowing String::String.Borrowed) throws(E) -> R
     ) throws(E) -> R {
         #if os(Windows)
-            let units = Array(self.utf16)
+            let units = self.utf16
         #else
-            let units = Array(self.utf8)
+            let units = self.utf8
         #endif
-        let buffer = UnsafeMutablePointer<String::String.Char>.allocate(
-            capacity: units.count + 1
-        )
-        defer { unsafe buffer.deallocate() }
-        for (i, unit) in units.enumerated() {
-            unsafe buffer[i] = unit
+        let count = units.count
+        return try withUnsafeTemporaryAllocation(
+            of: String::String.Char.self,
+            capacity: count + 1
+        ) { buffer throws(E) -> R in
+            let end = unsafe buffer.initialize(fromContentsOf: units)
+            unsafe buffer.initializeElement(at: end, to: 0)
+            guard let start = buffer.baseAddress else {
+                preconditionFailure("Swift.String.borrow(_:): a buffer of at least one code unit has an address")
+            }
+            let view = unsafe String::String.Borrowed(
+                UnsafePointer(start),
+                count: Cardinal(UInt(count))
+            )
+            return try body(view)
         }
-        unsafe buffer[units.count] = 0
-        let view = unsafe String::String.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(units.count)))
-        return try body(view)
     }
 }
 
@@ -79,44 +85,19 @@ extension Swift.String {
 
     @inlinable
     public static func strict(utf8 bytes: [UInt8]) -> Swift::String? {
-        var utf8 = UTF8()
-        var iterator = bytes.makeIterator()
-        var scalars: [Unicode.Scalar] = []
-        scalars.reserveCapacity(bytes.count)
-
-        while true {
-            switch utf8.decode(&iterator) {
-            case .scalarValue(let scalar):
-                scalars.append(scalar)
-
-            case .emptyInput:
-                return Swift::String(Self.UnicodeScalarView(scalars))
-
-            case .error:
-                return nil
-            }
-        }
+        Swift::String(validating: bytes, as: UTF8.self)
     }
 
     @inlinable
     public static func strict(utf16 codeUnits: [UInt16]) -> Swift::String? {
-        var utf16 = UTF16()
-        var iterator = codeUnits.makeIterator()
-        var scalars: [Unicode.Scalar] = []
-        scalars.reserveCapacity(codeUnits.count)
-
-        while true {
-            switch utf16.decode(&iterator) {
-            case .scalarValue(let scalar):
-                scalars.append(scalar)
-
-            case .emptyInput:
-                return Swift::String(Self.UnicodeScalarView(scalars))
-
-            case .error:
-                return nil
-            }
-        }
+        guard
+            UTF16.transcodedLength(
+                of: codeUnits.makeIterator(),
+                decodedAs: UTF16.self,
+                repairingIllFormedSequences: false
+            ) != nil
+        else { return nil }
+        return Self.lossy(utf16: codeUnits)
     }
 
     @inlinable

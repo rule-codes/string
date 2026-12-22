@@ -1,18 +1,35 @@
+import String_Standard_Library_Integration
 import Testing
 
-@testable import String_Standard_Library_Integration
+@Suite
+struct `Swift.String Tests` {
+    struct Failure: Swift::Error, Equatable {}
 
-enum `Swift.String Tests` {}
+    static let texts = ["", "a", "Aé😀", Swift::String(repeating: "é", count: 4096)]
 
-extension `Swift.String Tests` {
-    @Suite
-    struct Test {
-        @Suite struct Unit {}
-        @Suite struct `Edge Case` {}
+    @Test(arguments: Self.texts)
+    func `an owned string holds every code unit and its terminator`(_ text: Swift::String) {
+        let string = String::String(text)
+        #if os(Windows)
+            #expect(string.count == text.utf16.count)
+        #else
+            #expect(string.count == text.utf8.count)
+        #endif
+        #expect(Swift::String(string) == text)
     }
-}
 
-extension `Swift.String Tests`.Test.Unit {
+    @Test(arguments: Self.texts)
+    func `a borrowed view holds every code unit and its terminator`(_ text: Swift::String) {
+        let copy = text.borrow { view in Swift::String(view) }
+        #expect(copy == text)
+    }
+
+    @Test
+    func `an error of the body reaches the caller`() {
+        #expect(throws: Failure()) {
+            try "a".borrow { _ throws(Failure) -> Int in throw Failure() }
+        }
+    }
 
     @Test
     func `lossyUTF16 decodes basic multilingual plane text`() {
@@ -32,9 +49,6 @@ extension `Swift.String Tests`.Test.Unit {
         let units = Array(original.utf16)
         #expect(Swift::String.lossy(utf16: units) == original)
     }
-}
-
-extension `Swift.String Tests`.Test.`Edge Case` {
 
     @Test
     func `lossyUTF16 replaces a lone high surrogate with U+FFFD instead of dropping it`() {
