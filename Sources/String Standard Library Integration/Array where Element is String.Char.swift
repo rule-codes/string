@@ -22,23 +22,3 @@ extension Array where Element == String::String.Char {
         #endif
     }
 }
-
-extension Array where Element == String::String.Char {
-
-    @usableFromInline
-    internal func hexadecimal(digits: [UInt8]) -> Swift::String {
-        #if os(Windows)
-            let shifts: [String::String.Char] = [12, 8, 4, 0]
-        #else
-            let shifts: [String::String.Char] = [4, 0]
-        #endif
-        var result: [UInt8] = []
-        result.reserveCapacity(count * shifts.count)
-        for unit in self {
-            for shift in shifts {
-                result.append(digits[Int((unit >> shift) & 0xF)])
-            }
-        }
-        return Swift::String(decoding: result, as: UTF8.self)
-    }
-}

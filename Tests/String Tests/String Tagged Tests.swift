@@ -35,6 +35,31 @@ extension `String Tagged Tests` {
             #expect(copy.span[2] == 103)
         }
 
+        @Test
+        func `the terminator and the length of a pointer are those of a string`() {
+            let name = Tagged<Name, String>(ascii: "swift")
+
+            #expect(Tagged<Name, String>.terminator == String.terminator)
+            let count = unsafe name.withUnsafeBufferPointer { buffer in
+                unsafe buffer.baseAddress.map { unsafe Tagged<Name, String>.count(of: $0) }
+            }
+            #expect(count == Cardinal(5 as UInt))
+        }
+
+        @Test
+        func `a buffer adopted by a tagged string is handed back by take`() {
+            let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 3)
+            unsafe buffer.initialize(from: [String.Char(0x68), String.Char(0x69), String.terminator], count: 3)
+
+            let adopted = unsafe Tagged<Name, String>(adopting: buffer, count: Cardinal(2 as UInt))
+            #expect(adopted.count == 2)
+
+            let taken = unsafe adopted.take()
+            defer { unsafe taken.pointer.deallocate() }
+            #expect(unsafe taken.count == 2)
+            #expect(unsafe taken.pointer == buffer)
+        }
+
         private func elementCount<S: __Span.`Protocol` & ~Copyable>(_ source: borrowing S) -> Int
         where S.Element == String.Char {
             source.span.count

@@ -75,4 +75,38 @@ struct `Swift.String Tests` {
     func `lossyUTF16 of empty input is the empty string`() {
         #expect(Swift::String.lossy(utf16: []).isEmpty)
     }
+
+    @Test
+    func `platform native code units decode strictly and lossily`() {
+        #if os(Windows)
+            let units = "Aé".utf16.map { $0 }
+        #else
+            let units = "Aé".utf8.map { $0 }
+        #endif
+        #expect(Swift::String.strict(platformNative: units) == "Aé")
+        #expect(Swift::String.lossy(platformNative: units) == "Aé")
+    }
+
+    @Test
+    func `code units are appended to a buffer as UTF-8`() {
+        #if os(Windows)
+            let units = "Aé".utf16.map { $0 }
+        #else
+            let units = "Aé".utf8.map { $0 }
+        #endif
+        var buffer: [UInt8] = [0x3E]
+        units.transcode(into: &buffer)
+        #expect(units.utf8Bytes == [UInt8]("Aé".utf8))
+        #expect(buffer == [UInt8](">Aé".utf8))
+    }
+
+    @Test
+    func `a span of bytes becomes a string only when it is UTF-8`() throws {
+        let valid = [UInt8]("Aé".utf8)
+        #expect(try Swift::String(valid.span) == "Aé")
+        let invalid: [UInt8] = [0xFF]
+        #expect(throws: UTF8.ValidationError.self) {
+            try Swift::String(invalid.span)
+        }
+    }
 }

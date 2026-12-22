@@ -31,6 +31,14 @@ extension `String.Borrowed Tests` {
             }
         }
 
+        @Test
+        func `a view lends the pointer it borrows`() {
+            let value = String(ascii: "abc")
+            let view = value.view
+            let same = unsafe view.withUnsafePointer { pointer in unsafe pointer == view.pointer }
+            #expect(same)
+        }
+
         @Test(.timeLimit(.minutes(1)))
         func `a count that misses the terminator traps`() async {
             await #expect(processExitsWith: .failure) {
