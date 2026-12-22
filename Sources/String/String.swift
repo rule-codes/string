@@ -2,7 +2,7 @@ public import Memory
 public import Span
 
 @safe
-@frozen public struct String: ~Copyable, Sendable {
+@frozen public struct String: ~Copyable {
 
     @usableFromInline
     internal let _storage: Memory.Heap
