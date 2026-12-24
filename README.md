@@ -11,7 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/string", branch: "main")`
 - `.product(name: "String", package: "string")`
 - `.product(name: "String Standard Library Integration", package: "string")`
-- `.product(name: "String ASCII", package: "string")`
+- `.product(name: "String ASCII", package: "string")`, which needs `traits: ["ASCII"]` on the `.package` line
 - `.product(name: "String Test Support", package: "string")`
 
 ## Products
