@@ -101,6 +101,7 @@ let package = Package(
             dependencies: [
                 .target(name: "String ASCII"),
                 .product(name: "ASCII", package: "ascii", condition: .when(traits: ["ASCII"])),
+                .product(name: "ASCII Grammar", package: "ascii", condition: .when(traits: ["ASCII"])),
             ]
         ),
         .testTarget(

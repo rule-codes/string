@@ -1,5 +1,6 @@
 #if ASCII
     import ASCII
+    import ASCII_Grammar
     import String
     import String_ASCII
     import Testing
