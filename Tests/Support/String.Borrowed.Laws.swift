@@ -2,7 +2,6 @@ public import String
 
 extension String.Borrowed {
 
-    @frozen
     public enum Laws {}
 }
 
