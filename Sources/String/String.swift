@@ -29,8 +29,10 @@ extension String {
             )
         #endif
         unsafe self._storage = Memory.Heap(
-            adopting: UnsafeMutableRawPointer(pointer),
-            capacity: Memory.Address.Count(UInt(bitPattern: Int(bitPattern: count)) * UInt(MemoryLayout<Char>.stride))
+            adopting: UnsafeMutableRawBufferPointer(
+                start: pointer,
+                count: Int(bitPattern: count) * MemoryLayout<Char>.stride
+            )
         )
     }
 
@@ -48,8 +50,10 @@ extension String {
         }
         (unsafe buffer)[length] = Self.terminator
         unsafe self._storage = Memory.Heap(
-            adopting: UnsafeMutableRawPointer(buffer),
-            capacity: Memory.Address.Count(UInt(length) * UInt(MemoryLayout<Char>.stride))
+            adopting: UnsafeMutableRawBufferPointer(
+                start: buffer,
+                count: length * MemoryLayout<Char>.stride
+            )
         )
     }
 
@@ -67,8 +71,10 @@ extension String {
         }
         (unsafe buffer)[length] = Self.terminator
         unsafe self._storage = Memory.Heap(
-            adopting: UnsafeMutableRawPointer(buffer),
-            capacity: Memory.Address.Count(UInt(length) * UInt(MemoryLayout<Char>.stride))
+            adopting: UnsafeMutableRawBufferPointer(
+                start: buffer,
+                count: length * MemoryLayout<Char>.stride
+            )
         )
     }
 
@@ -92,8 +98,10 @@ extension String {
         }
         (unsafe buffer)[length] = Self.terminator
         unsafe self._storage = Memory.Heap(
-            adopting: UnsafeMutableRawPointer(buffer),
-            capacity: Memory.Address.Count(UInt(length) * UInt(MemoryLayout<Char>.stride))
+            adopting: UnsafeMutableRawBufferPointer(
+                start: buffer,
+                count: length * MemoryLayout<Char>.stride
+            )
         )
     }
 
@@ -105,7 +113,7 @@ extension String {
     @inlinable
     package var _base: UnsafePointer<Char> {
 
-        unsafe UnsafePointer(UnsafeRawPointer(_storage.base).assumingMemoryBound(to: Char.self))
+        unsafe UnsafePointer(UnsafeRawPointer(unchecked: _storage.base).assumingMemoryBound(to: Char.self))
     }
 
     @unsafe
