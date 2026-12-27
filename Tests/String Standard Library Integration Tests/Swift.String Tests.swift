@@ -1,5 +1,6 @@
 import String_Standard_Library_Integration
 import Testing
+import String
 
 @Suite
 struct `Swift.String Tests` {
