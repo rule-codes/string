@@ -34,37 +34,9 @@ extension String.Borrowed {
     @_lifetime(borrow pointer)
     @unsafe
     public init(_ pointer: UnsafePointer<String.Char>) {
-        #if DEBUG
-            unsafe Self.debugValidateTermination(pointer)
-        #endif
         unsafe self.init(pointer, count: String.count(of: pointer))
     }
 }
-
-#if DEBUG
-    extension String.Borrowed {
-
-        @usableFromInline
-        internal static let maxDebugScanLength = 16 * 1024 * 1024
-
-        @unsafe
-        @usableFromInline
-        internal static func debugValidateTermination(_ pointer: UnsafePointer<String.Char>) {
-            var current = unsafe pointer
-            var scanned = 0
-            while scanned < maxDebugScanLength {
-                if unsafe current.pointee == String.terminator {
-                    return
-                }
-                unsafe current = current.successor()
-                scanned += 1
-            }
-            assertionFailure(
-                "String.Borrowed: pointer does not appear to be null-terminated within \(maxDebugScanLength) bytes"
-            )
-        }
-    }
-#endif
 
 extension String.Borrowed {
 

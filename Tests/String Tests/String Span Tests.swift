@@ -15,14 +15,14 @@ extension `String Span Tests` {
         }
 
         @Test
-        func `String satisfies Span Protocol`() {
-            let value = String(ascii: "hello")
+        func `String satisfies Span Protocol`() throws {
+            let value = try String(ascii: "hello")
             #expect(Self.count(value) == 5)
         }
 
         @Test
-        func `String span exposes its code units`() {
-            let value = String(ascii: "span")
+        func `String span exposes its code units`() throws {
+            let value = try String(ascii: "span")
             let span = value.span
 
             #expect(span.count == 4)

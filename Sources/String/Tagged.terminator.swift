@@ -32,8 +32,8 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     }
 
     @inlinable
-    public init(ascii literal: StaticString) {
-        self.init(_unchecked: String(ascii: literal))
+    public init(ascii literal: StaticString) throws(String.Error) {
+        self.init(_unchecked: try String(ascii: literal))
     }
 }
 
@@ -45,20 +45,14 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     @inlinable
     public var span: Swift::Span<String.Char> {
         @_lifetime(borrow self) borrowing get {
-            let pointer = unsafe underlying.unsafeBaseAddress
-            let count = underlying.count
-            let span = unsafe Swift::Span(_unsafeStart: pointer, count: count)
-            return unsafe _overrideLifetime(span, borrowing: self)
+            unsafe _overrideLifetime(underlying.span, borrowing: self)
         }
     }
 
     @inlinable
     public var view: String.Borrowed {
         @_lifetime(borrow self) borrowing get {
-            let pointer = unsafe underlying.unsafeBaseAddress
-            let count = Cardinal(UInt(underlying.count))
-            let borrowed = unsafe String.Borrowed(pointer, count: count)
-            return unsafe _overrideLifetime(borrowed, borrowing: self)
+            unsafe _overrideLifetime(underlying.view, borrowing: self)
         }
     }
 }

@@ -13,8 +13,8 @@ extension `String Tagged Tests` {
         private enum Copy {}
 
         @Test
-        func `tagged strings vend borrowed and span views`() {
-            let name = Tagged<Name, String>(ascii: "swift")
+        func `tagged strings vend borrowed and span views`() throws {
+            let name = try Tagged<Name, String>(ascii: "swift")
 
             #expect(name.count == 5)
             #expect(name.view.count == 5)
@@ -25,8 +25,8 @@ extension `String Tagged Tests` {
         }
 
         @Test
-        func `tagged strings copy borrowed storage across tags`() {
-            let source = Tagged<Name, String>(ascii: "tag")
+        func `tagged strings copy borrowed storage across tags`() throws {
+            let source = try Tagged<Name, String>(ascii: "tag")
             let copy = Tagged<Copy, String>(copying: source.view)
 
             #expect(copy.count == 3)
@@ -36,8 +36,8 @@ extension `String Tagged Tests` {
         }
 
         @Test
-        func `the terminator and the length of a pointer are those of a string`() {
-            let name = Tagged<Name, String>(ascii: "swift")
+        func `the terminator and the length of a pointer are those of a string`() throws {
+            let name = try Tagged<Name, String>(ascii: "swift")
 
             #expect(Tagged<Name, String>.terminator == String.terminator)
             let count = unsafe name.withUnsafeBufferPointer { buffer in

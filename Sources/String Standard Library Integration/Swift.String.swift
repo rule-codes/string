@@ -2,6 +2,17 @@ public import String
 
 extension Swift.String {
 
+    #if os(Windows)
+        @inlinable
+        internal var nativeUnits: UTF16View { utf16 }
+    #else
+        @inlinable
+        internal var nativeUnits: UTF8View { utf8 }
+    #endif
+}
+
+extension Swift.String {
+
     @inlinable
     public init(_ view: borrowing String::String.Borrowed) {
         #if os(Windows)
@@ -24,24 +35,20 @@ extension Swift.String {
     public func borrow<R: ~Copyable, E: Swift::Error>(
         _ body: (borrowing String::String.Borrowed) throws(E) -> R
     ) throws(E) -> R {
-        #if os(Windows)
-            let units = self.utf16
-        #else
-            let units = self.utf8
-        #endif
+        let units = nativeUnits
         let count = units.count
         return try withUnsafeTemporaryAllocation(
             of: String::String.Char.self,
             capacity: count + 1
         ) { buffer throws(E) -> R in
-            let end = unsafe buffer.initialize(fromContentsOf: units)
-            unsafe buffer.initializeElement(at: end, to: 0)
             guard let start = buffer.baseAddress else {
                 preconditionFailure("Swift.String.borrow(_:): a buffer of at least one code unit has an address")
             }
+            unsafe units.initialize(start)
+            unsafe (start + count).initialize(to: String::String.terminator)
             let view = unsafe String::String.Borrowed(
                 UnsafePointer(start),
-                count: Cardinal(UInt(count))
+                count: Cardinal(UInt(bitPattern: count))
             )
             return try body(view)
         }

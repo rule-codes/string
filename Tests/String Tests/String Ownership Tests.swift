@@ -27,15 +27,15 @@ extension `String Ownership Tests` {
         }
 
         @Test
-        func `String satisfies Ownership Borrow Protocol`() {
-            let value = String(ascii: "borrow")
+        func `String satisfies Ownership Borrow Protocol`() throws {
+            let value = try String(ascii: "borrow")
             let accepted = Self.acceptsBorrowProtocol(value)
             #expect(accepted)
         }
 
         @Test
-        func `String conformance selects String Borrowed`() {
-            let value = String(ascii: "view")
+        func `String conformance selects String Borrowed`() throws {
+            let value = try String(ascii: "view")
             _ = Self.borrowedType(of: value)
 
             let view = value.view
