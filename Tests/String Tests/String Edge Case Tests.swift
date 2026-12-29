@@ -15,6 +15,12 @@ extension `String Edge Case Tests` {
             unsafe value.withUnsafePointer { pointer in unsafe pointer[value.count] }
         }
 
+        static func scalar<Literal: ExpressibleByUnicodeScalarLiteral>(
+            _: Literal.Type = Literal.self
+        ) -> Literal {
+            "a"
+        }
+
         @Test
         func `the empty literal has no code units and is still terminated`() throws {
             let value = try String(ascii: "")
@@ -121,7 +127,9 @@ extension `String Edge Case Tests` {
 
         @Test
         func `a literal stored as one scalar is copied like any other`() throws {
-            let value = try String(ascii: StaticString(unicodeScalarLiteral: "a"))
+            let literal: StaticString = Self.scalar()
+            try #require(!literal.hasPointerRepresentation)
+            let value = try String(ascii: literal)
             #expect(Self.codeUnits(value) == [0x61])
         }
 
