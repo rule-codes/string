@@ -1,6 +1,6 @@
 extension String {
 
-    public enum Error: Swift::Error, Equatable {
+    public enum Error: Swift::Error, Hashable {
 
         case terminator(index: Int)
 
