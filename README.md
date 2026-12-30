@@ -4,7 +4,7 @@ Use this package when you need to own, borrow or hand over a null-terminated pla
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -13,6 +13,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "String Standard Library Integration", package: "string")`
 - `.product(name: "String ASCII", package: "string")`, which needs `traits: ["ASCII"]` on the `.package` line
 - `.product(name: "String Test Support", package: "string")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -42,6 +50,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `String.Char` (typealias)
 - `String.CodeUnit` (typealias)
 - `String.Codec` (typealias)
+- `String.Error` (enum)
 - `Tagged.CodeUnit` (typealias)
 
 ### String_Test_Support
