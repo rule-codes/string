@@ -1,31 +1,31 @@
 [
   {
     "place": "Sources/String Standard Library Integration/Collection where Element == String.Char.swift initialize unseen",
-    "digest": "ae6475f9f14bcbff-cf0c4dcaab3bad3c",
+    "digest": "ae6475f9f14bcbff-524d6da0d5bb2d64",
     "claim": "safe",
     "reason": "initialize(fromContentsOf:) needs room for every element of the collection, and the buffer this line makes has exactly count of them. Both callers hand over the UTF8View or UTF16View that nativeUnits gives, whose count is the number of units it walks.",
-    "writer": 9656
-  },
-  {
-    "place": "Sources/String Standard Library Integration/Swift.String.swift borrow unseen",
-    "digest": "f4be10998aa7041c-d550338130bd2026",
-    "claim": "safe",
-    "reason": "withUnsafeTemporaryAllocation(of:capacity:_:) takes every capacity of 0 or more, and count + 1 is above 0: count is the count of the view nativeUnits gives.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String Standard Library Integration/Swift.String.swift borrow precondition",
-    "digest": "e7c6a623208b6547-d550338130bd2026",
+    "digest": "b5fbdbfdffc13221-d550338130bd2026",
+    "claim": "safe",
+    "reason": "withUnsafeTemporaryAllocation(of:capacity:_:) takes every capacity from 0 that memory holds. count is the count of the view nativeUnits gives, units that already stand in memory, so count + 1 is above 0 and its bytes fit in an Int.",
+    "writer": 11710
+  },
+  {
+    "place": "Sources/String Standard Library Integration/Swift.String.swift borrow precondition",
+    "digest": "e2cf4fbf1058d52e-d550338130bd2026",
     "claim": "safe",
     "reason": "The capacity in this call is count + 1, where count is the count of a view and never negative, so the buffer holds at least one unit and has an address.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String Standard Library Integration/Swift.String.swift borrow call",
-    "digest": "61f8ef900bea02fe-d550338130bd2026",
+    "digest": "1622b1dd7282520a-d550338130bd2026",
     "claim": "safe",
     "reason": "The two lines above write count units and then String.terminator at start + count, the unit that init(_:count:) reads; count is the count of a view and never negative.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String Standard Library Integration/Swift.String.swift strict unseen",
@@ -50,80 +50,80 @@
   },
   {
     "place": "Sources/String/String.swift terminated precondition",
-    "digest": "c2bb7b8d46a3f0c3-2b5dcc4b3ca05d53",
+    "digest": "9221d94ee0097d24-2b5dcc4b3ca05d53",
     "claim": "safe",
     "reason": "count + 1 is above 0 and its bytes fit in an Int: each caller hands over the count of a view, a span, a literal or a collection of units that stand in memory already, in init(copying:), init(_:), init(ascii:) and the integration's init(_:).",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift terminated arithmetic",
-    "digest": "d63cc68fd2e62161-2b5dcc4b3ca05d53",
+    "digest": "e63c48981e1d38e5-2b5dcc4b3ca05d53",
     "claim": "safe",
     "reason": "count is below Int.max: each caller hands over the count of a view, a span, a literal or a collection of units that stand in memory already, in init(copying:), init(_:), init(ascii:) and the integration's init(_:).",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift init precondition",
-    "digest": "d51a302c2c332184-ef3baa8e025dee42",
+    "digest": "d51a302c2c332184-60805c309401ea92",
     "claim": "safe",
     "reason": "count + 1 is above 0. Every caller hands over a count of units that stand in memory: terminated(count:filling:) its own argument, which is the count of a view, a span, a literal or a collection, and init(adopting:count:) one its condition count >= 0 let through.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift init arithmetic",
-    "digest": "91569388e7787a0e-ef3baa8e025dee42",
+    "digest": "91569388e7787a0e-60805c309401ea92",
     "claim": "safe",
     "reason": "count is below Int.max, for a terminator stands in memory after the count units. Every caller hands over a count of units that stand in memory: terminated(count:filling:) its own argument, which is the count of a view, a span, a literal or a collection, and init(adopting:count:) one its condition count >= 0 let through.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift init precondition",
-    "digest": "4b7440b6be666344-81b7829a279ad8a3",
+    "digest": "4b7440b6be666344-3ef19f1769de3873",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is @unsafe: the caller states that pointer has count units and the terminator after them. The exit test 'adopting a buffer without its terminator stops the process' holds it.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift init unseen",
-    "digest": "c6b66e47e4d3da9e-5297ba41dd5568a0",
+    "digest": "595e845a8bb92748-5297ba41dd5568a0",
     "claim": "safe",
     "reason": "withUTF8Buffer(_:) takes a literal of either form, a pointer or one scalar, and has no condition; the closure only reads the count of the buffer.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift init unseen",
-    "digest": "39ff77f5b96f47e9-5297ba41dd5568a0",
+    "digest": "c538647260e87097-5297ba41dd5568a0",
     "claim": "safe",
     "reason": "withUTF8Buffer(_:) takes a literal of either form, a pointer or one scalar, and has no condition. The closure reads only utf8.indices and writes as many units as the buffer that terminated(count:filling:) made for the same literal has.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift _base call",
-    "digest": "6a9658fba043267d-9f245489687ebfe1",
+    "digest": "6a9658fba043267d-b9ddaeaef1925311",
     "claim": "safe",
     "reason": "init(owning:count:) is the one writer of _storage. It hands over a region that starts at start, an UnsafeMutablePointer that is not optional and so never null, with at least one unit in it.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift _units precondition",
-    "digest": "d1415369a10b8545-4cf6f3a94b8fb00e",
+    "digest": "d1415369a10b8545-0cba30affd520cde",
     "claim": "safe",
     "reason": "init(owning:count:) is the one writer of _storage. It hands over the bytes of count + 1 units with count 0 or more, so count, which divides them by the same stride and takes 1 away, is 0 or more.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/String.swift view call",
-    "digest": "834f238ba3a149e5-f710f4939d7ea90f",
+    "digest": "834f238ba3a149e5-59e36db89e609fc5",
     "claim": "safe",
     "reason": "init(owning:count:) is the one writer of _storage. The units it takes end in the terminator at count: terminated(count:filling:) writes it there, and init(adopting:count:) stops where it is missing. count is the same number again.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String/Tagged.terminator.swift init call",
-    "digest": "fd8ba68dfc1f8dca-f43dcbcc8ce1f9b2",
+    "digest": "fd8ba68dfc1f8dca-fdcd82bb47ea03e2",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is @unsafe and hands its own arguments on to String.init(adopting:count:): pointer has count units and the terminator after them. The exit test 'adopting a buffer without its terminator stops the process' holds it.",
-    "writer": 9656
+    "writer": 11710
   },
   {
     "place": "Sources/String Standard Library Integration/Swift.String.swift Swift.String.borrow unrun",
