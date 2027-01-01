@@ -54,6 +54,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Serializer"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -81,6 +82,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .target(name: "String"),
                 .target(name: "String Test Support"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .target(

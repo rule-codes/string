@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import String
 import String_Test_Support
 import Testing
@@ -50,7 +51,7 @@ extension `String.Borrowed Tests` {
             #expect(same)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a count that misses the terminator traps`() async {
             await #expect(processExitsWith: .failure) {
                 let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 3)

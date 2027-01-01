@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import String
 import Testing
 
@@ -150,7 +151,7 @@ extension `String Edge Case Tests` {
             #expect(Self.terminator(of: adopted) == String.terminator)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `adopting a buffer without its terminator stops the process`() async {
             await #expect(processExitsWith: .failure) {
                 let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 2)
