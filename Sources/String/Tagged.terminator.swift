@@ -62,7 +62,7 @@ extension Tagged where Underlying == String, Tag: ~Copyable & ~Escapable {
     @unsafe
     @inlinable
     public consuming func take() -> (pointer: UnsafeMutablePointer<String.Char>, count: Int) {
-        unsafe Self.map(self) { (string: consuming String) in unsafe string.take() }.underlying
+        unsafe underlying.take()
     }
 }
 
