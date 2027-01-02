@@ -43,7 +43,7 @@ extension `String Tagged Tests` {
             let count = unsafe name.withUnsafeBufferPointer { buffer in
                 unsafe buffer.baseAddress.map { unsafe Tagged<Name, String>.count(of: $0) }
             }
-            #expect(count == Cardinal(5 as UInt))
+            #expect(count == Cardinal(5))
         }
 
         @Test
@@ -51,7 +51,7 @@ extension `String Tagged Tests` {
             let buffer = UnsafeMutablePointer<String.Char>.allocate(capacity: 3)
             unsafe buffer.initialize(from: [String.Char(0x68), String.Char(0x69), String.terminator], count: 3)
 
-            let adopted = unsafe Tagged<Name, String>(adopting: buffer, count: Cardinal(2 as UInt))
+            let adopted = unsafe Tagged<Name, String>(adopting: buffer, count: Cardinal(2))
             #expect(adopted.count == 2)
 
             let taken = unsafe adopted.take()
